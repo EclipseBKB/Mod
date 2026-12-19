@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "tools",
+  "pattern": [
+    "S S",
+    " S ",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "arcanamod:silver_ingot"
+    }
+  },
+  "result": {
+    "id": "arcanamod:tuning_fork",
+    "count": 1
+  }
+}

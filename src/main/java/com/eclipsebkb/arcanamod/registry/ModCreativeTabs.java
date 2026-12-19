@@ -15,6 +15,9 @@ public final class ModCreativeTabs {
             .icon(() -> ModItems.CELESTIAL_ARRAY.get().getDefaultInstance())
             .displayItems((params, out) -> {
                 out.accept(ModItems.CELESTIAL_ARRAY.get());
+                out.accept(ModItems.CHIME.get());
+                out.accept(ModItems.TUNING_FORK.get());
+                out.accept(ModItems.FELT_DAMPER.get());
                 out.accept(ModItems.SILVER_CONDUIT.get());
                 out.accept(ModItems.SIGIL_WHEEL.get());
                 out.accept(ModItems.ALEMBIC.get());

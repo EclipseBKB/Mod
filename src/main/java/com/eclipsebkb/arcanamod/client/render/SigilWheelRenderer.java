@@ -24,7 +24,7 @@ public class SigilWheelRenderer implements BlockEntityRenderer<SigilWheelBlockEn
         RenderUtil.orientAndSpin(pose, be.getBlockState().getValue(SigilWheelBlock.AXIS), be.getAngle(partialTick));
         Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(pose.last(),
                 buffers.getBuffer(RenderType.cutout()), be.getBlockState(), ModPartials.SIGIL_WHEEL.get(),
-                1f, 1f, 1f, light, overlay);
+                be.getFlicker(), be.getFlicker(), be.getFlicker(), light, overlay);
         pose.popPose();
     }
 }

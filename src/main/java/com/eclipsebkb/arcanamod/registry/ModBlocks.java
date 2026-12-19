@@ -27,6 +27,10 @@ public final class ModBlocks {
             () -> new AlembicBlock(metal(MapColor.COLOR_ORANGE).noOcclusion()
                     .lightLevel(s -> s.getValue(ArcanaPoweredBlock.POWER).light())));
 
+    public static final DeferredBlock<ChimeBlock> CHIME = BLOCKS.register("chime",
+            () -> new ChimeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.0f)
+                    .sound(SoundType.WOOD).noOcclusion()));
+
     private static BlockBehaviour.Properties metal(MapColor colour) {
         return BlockBehaviour.Properties.of().mapColor(colour).strength(2.5f, 6f).sound(SoundType.METAL)
                 .requiresCorrectToolForDrops();

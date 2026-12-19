@@ -3,12 +3,16 @@ package com.eclipsebkb.arcanamod.block.entity;
 import com.eclipsebkb.arcanamod.arcana.ArcanaConnectable;
 import com.eclipsebkb.arcanamod.arcana.ArcanaNetworkManager;
 import com.eclipsebkb.arcanamod.arcana.ArcanaSnapshot;
+import com.eclipsebkb.arcanamod.arcana.VeilTracker;
+import com.eclipsebkb.arcanamod.block.ArcanaEntityBlock;
 import com.eclipsebkb.arcanamod.block.ArcanaPower;
 import com.eclipsebkb.arcanamod.block.ArcanaPoweredBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -28,6 +32,10 @@ public abstract class ArcanaBlockEntity extends BlockEntity {
     /** The side the current enters from, or null for sources and unreached parts. */
     @Nullable
     protected Direction flowFrom;
+    /** Intensity this part runs at, stepped by chimes upstream (see IntensitySolver). */
+    protected double intensity = 1.0;
+    /** Hops from the nearest source, or -1. Chimes stagger their strikes by it so the ring travels. */
+    protected int depth = -1;
     private boolean flowDirty;
 
     protected ArcanaBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -62,11 +70,41 @@ public abstract class ArcanaBlockEntity extends BlockEntity {
         return flowFrom;
     }
 
-    public void setFlowFrom(@Nullable Direction from) {
-        if (from != flowFrom) {
+    public double getIntensity() {
+        return intensity;
+    }
+
+    public int getDepth() {
+        return depth;
+    }
+
+    /** Called by the network manager on every rebuild with where the current comes from and how intense it is. */
+    public void setPlacement(@Nullable Direction from, double intensity, int depth) {
+        if (from != flowFrom || Math.abs(intensity - this.intensity) > 1e-6 || depth != this.depth) {
             flowFrom = from;
+            this.intensity = intensity;
+            this.depth = depth;
             flowDirty = true;
         }
+        onNetworkRebuilt();
+    }
+
+    /** Hook for parts that cache something about their neighbours. */
+    protected void onNetworkRebuilt() {
+    }
+
+    /** The empty-handed readout, a stand-in for the seer's monocle. Parts add their own details. */
+    public MutableComponent readout() {
+        MutableComponent line = ArcanaEntityBlock.readout(snapshot);
+        if (snapshot.state().isRunning() && Math.abs(intensity - 1.0) > 1e-6) {
+            line.append(Component.translatable("arcanamod.readout.intensity", ArcanaEntityBlock.formatIntensity(effectiveIntensity())));
+        }
+        return line;
+    }
+
+    /** Intensity after clamping to the supported range, as used for load and speed. */
+    public double effectiveIntensity() {
+        return com.eclipsebkb.arcanamod.arcana.ArcanaMath.clampIntensity(intensity);
     }
 
     /** Called by the network on the server when its state changes. */
@@ -108,6 +146,7 @@ public abstract class ArcanaBlockEntity extends BlockEntity {
     @Override
     public void setRemoved() {
         super.setRemoved();
+        if (level != null && level.isClientSide) VeilTracker.update(worldPosition, 0);
         if (level instanceof ServerLevel server) ArcanaNetworkManager.get(server).markDirty(worldPosition);
     }
 
@@ -122,6 +161,8 @@ public abstract class ArcanaBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         // Saves never hold network state (it is rebuilt on load); this only applies to Ponder scenes.
         if (tag.contains("Arcana")) snapshot = ArcanaSnapshot.read(tag.getCompound("Arcana"));
+        if (tag.contains("Intensity")) intensity = tag.getFloat("Intensity");
+        if (tag.contains("Depth")) depth = tag.getInt("Depth");
     }
 
     // --- client sync -------------------------------------------------------------------------------------
@@ -131,11 +172,16 @@ public abstract class ArcanaBlockEntity extends BlockEntity {
         snapshot.write(net);
         tag.put("Arcana", net);
         if (flowFrom != null) tag.putByte("FlowFrom", (byte) flowFrom.get3DDataValue());
+        tag.putFloat("Intensity", (float) intensity);
+        tag.putInt("Depth", depth);
     }
 
     protected void readClientData(CompoundTag tag, HolderLookup.Provider registries) {
         snapshot = ArcanaSnapshot.read(tag.getCompound("Arcana"));
         flowFrom = tag.contains("FlowFrom") ? Direction.from3DDataValue(tag.getByte("FlowFrom")) : null;
+        intensity = tag.contains("Intensity") ? tag.getFloat("Intensity") : 1.0;
+        depth = tag.contains("Depth") ? tag.getInt("Depth") : -1;
+        if (level != null && level.isClientSide) VeilTracker.update(worldPosition, snapshot.state().isRunning() ? snapshot.stage() : 0);
     }
 
     @Override

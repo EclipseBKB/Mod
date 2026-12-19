@@ -5,7 +5,8 @@ package com.eclipsebkb.arcanamod.arcana;
  *
  * <p>Model (draft Arcana spec, unconfirmed): sources add <b>capacity</b> in Ar, devices add <b>load</b> in Ar,
  * and the current carries an <b>intensity</b> multiplier. A device's load is its base draw times the intensity
- * it receives. In this slice intensity is always 1x because chimes, which step it, are not built yet.
+ * it receives, and it works that much faster. Chimes step intensity up and down like gear ratios (see
+ * {@link IntensitySolver}).
  */
 public final class ArcanaMath {
     /** Ratio at which a network counts as near capacity. */
@@ -73,6 +74,54 @@ public final class ArcanaMath {
         if (!state.isRunning()) return 0;
         double used = Math.min(1.0, ratio(load, capacity));
         return (0.15 + 0.85 * used) * speedMultiplier;
+    }
+
+    // --- chimes ---------------------------------------------------------------------------------------------
+
+    /** Share of a source's vibration a chime turns into Arcana: favoured note, same note another octave, other. */
+    public static final double FAVOURED_EFFICIENCY = 1.0;
+    public static final double OCTAVE_EFFICIENCY = 0.75;
+    public static final double OFF_NOTE_EFFICIENCY = 0.5;
+
+    /**
+     * How well a chime at {@code chime} turns a source's vibration into Arcana, when the source favours
+     * {@code favoured}. Any chime works beside any source; the favoured note works best.
+     */
+    public static double chimeEfficiency(Pitch favoured, Pitch chime) {
+        if (chime == favoured) return FAVOURED_EFFICIENCY;
+        if (chime.sameNoteAs(favoured)) return OCTAVE_EFFICIENCY;
+        return OFF_NOTE_EFFICIENCY;
+    }
+
+    /**
+     * Strain detunes the chimes rather than adding a note: under heavy load they sag slightly flat, overdrawn they
+     * sag further and sound properly wrong. Returns a multiplier on the chime's pitch.
+     */
+    public static float detune(NetworkState state, int stage) {
+        return switch (state) {
+            case NEAR_CAPACITY -> 0.97f;             // about half a semitone flat: the chord wobbles
+            case OVERDRAWN -> switch (stage) {
+                case 1 -> 0.94f;                     // a semitone flat: wrong
+                case 2 -> 0.91f;
+                default -> 0.88f;
+            };
+            default -> 1.0f;
+        };
+    }
+
+    /**
+     * Chime swing amplitude in degrees: gentle taps under light load, wider and harder under heavy load,
+     * still when the network is not running.
+     */
+    public static float chimeSwingAmplitude(NetworkState state, double ratio) {
+        if (!state.isRunning()) return 0;
+        if (state == NetworkState.IDLE) return 2f;
+        return (float) (3.0 + 13.0 * Math.min(1.25, ratio));
+    }
+
+    /** Chime swing period in ticks: high chimes swing fast in short arcs, low chimes slowly in long ones. */
+    public static float chimeSwingPeriod(Pitch pitch) {
+        return 24f / pitch.frequency();
     }
 
     /**

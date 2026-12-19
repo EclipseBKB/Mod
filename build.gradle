@@ -37,6 +37,8 @@ neoForge {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // ./gradlew runClient -PquickPlay=<world> jumps straight into a world in run/saves.
+            if (project.hasProperty('quickPlay')) programArguments.addAll '--quickPlaySingleplayer', project.property('quickPlay').toString()
         }
         server {
             server()
@@ -89,7 +91,7 @@ dependencies {
     // GeckoLib: keyframed animation (alembic). Players install it separately.
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 
-    // Plain JUnit tests for the network maths (no Minecraft needed).
+    // Plain JUnit tests for the network maths (no running game needed).
     testImplementation platform('org.junit:junit-bom:5.11.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -98,6 +100,11 @@ dependencies {
 test {
     useJUnitPlatform()
 }
+
+// The maths classes touch a few plain Minecraft types (such as StringRepresentable on Pitch), so the tests see the
+// same libraries as the main code. Nothing starts the game.
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.compileClasspath
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [

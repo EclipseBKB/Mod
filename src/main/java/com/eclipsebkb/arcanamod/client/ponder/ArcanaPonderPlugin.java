@@ -2,6 +2,7 @@ package com.eclipsebkb.arcanamod.client.ponder;
 
 import com.eclipsebkb.arcanamod.ArcanaMod;
 import com.eclipsebkb.arcanamod.registry.ModBlocks;
+import com.eclipsebkb.arcanamod.registry.ModItems;
 import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,7 +22,10 @@ public class ArcanaPonderPlugin implements PonderPlugin {
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
         PonderSceneRegistrationHelper<ItemLike> h = helper.withKeyFunction(i -> BuiltInRegistries.ITEM.getKey(i.asItem()));
-        h.forComponents(ModBlocks.CELESTIAL_ARRAY.get(), ModBlocks.SILVER_CONDUIT.get(), ModBlocks.SIGIL_WHEEL.get(), ModBlocks.ALEMBIC.get())
+        h.forComponents(ModBlocks.CELESTIAL_ARRAY.get(), ModBlocks.CHIME.get(), ModBlocks.SILVER_CONDUIT.get(),
+                        ModBlocks.SIGIL_WHEEL.get(), ModBlocks.ALEMBIC.get())
                 .addStoryBoard("arcana_network", ArcanaScenes::network);
+        h.forComponents(ModBlocks.CHIME.get(), ModItems.TUNING_FORK.get(), ModItems.FELT_DAMPER.get(), ModBlocks.CELESTIAL_ARRAY.get())
+                .addStoryBoard("chimes", ArcanaScenes::chimes);
     }
 }

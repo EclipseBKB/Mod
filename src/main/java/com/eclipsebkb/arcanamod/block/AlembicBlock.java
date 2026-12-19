@@ -80,6 +80,7 @@ public class AlembicBlock extends ArcanaEntityBlock implements ArcanaPoweredBloc
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof com.eclipsebkb.arcanamod.item.ArcanaTool) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         if (!(level.getBlockEntity(pos) instanceof AlembicBlockEntity alembic)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         ItemStack rest = alembic.insertReagent(stack.copyWithCount(1));

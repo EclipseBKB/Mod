@@ -1,0 +1,214 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "arcanamod:block/chime_tube",
+    "tube": "arcanamod:block/chime_tube",
+    "cord": "arcanamod:block/chime_post"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        13,
+        7.5
+      ],
+      "to": [
+        8.5,
+        14,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            2,
+            8.5,
+            3
+          ],
+          "texture": "#cord"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            2,
+            8.5,
+            3
+          ],
+          "texture": "#cord"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            2,
+            8.5,
+            3
+          ],
+          "texture": "#cord"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            2,
+            8.5,
+            3
+          ],
+          "texture": "#cord"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ],
+          "texture": "#cord"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ],
+          "texture": "#cord"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        7.5,
+        6.5
+      ],
+      "to": [
+        9.5,
+        13,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            3,
+            9.5,
+            8.5
+          ],
+          "texture": "#tube"
+        },
+        "south": {
+          "uv": [
+            6.5,
+            3,
+            9.5,
+            8.5
+          ],
+          "texture": "#tube"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            3,
+            9.5,
+            8.5
+          ],
+          "texture": "#tube"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            3,
+            9.5,
+            8.5
+          ],
+          "texture": "#tube"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            6.5,
+            9.5,
+            9.5
+          ],
+          "texture": "#tube"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            6.5,
+            9.5,
+            9.5
+          ],
+          "texture": "#tube"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        7.0,
+        7
+      ],
+      "to": [
+        9,
+        7.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            8.5,
+            9,
+            9.0
+          ],
+          "texture": "#tube"
+        },
+        "south": {
+          "uv": [
+            7,
+            8.5,
+            9,
+            9.0
+          ],
+          "texture": "#tube"
+        },
+        "east": {
+          "uv": [
+            7,
+            8.5,
+            9,
+            9.0
+          ],
+          "texture": "#tube"
+        },
+        "west": {
+          "uv": [
+            7,
+            8.5,
+            9,
+            9.0
+          ],
+          "texture": "#tube"
+        },
+        "up": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#tube"
+        },
+        "down": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#tube"
+        }
+      }
+    }
+  ]
+}
