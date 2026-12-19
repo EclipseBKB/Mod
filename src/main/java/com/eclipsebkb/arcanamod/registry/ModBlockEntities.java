@@ -24,6 +24,10 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AlembicBlockEntity>> ALEMBIC =
             BLOCK_ENTITIES.register("alembic", () -> BlockEntityType.Builder.of(AlembicBlockEntity::new, ModBlocks.ALEMBIC.get()).build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChimeBlockEntity>> CHIME =
+            BLOCK_ENTITIES.register("chime", () -> BlockEntityType.Builder.of(ChimeBlockEntity::new, ModBlocks.CHIME.get()).build(null));
+
     private ModBlockEntities() {
     }
 }

@@ -2,6 +2,8 @@ package com.eclipsebkb.arcanamod.registry;
 
 import com.eclipsebkb.arcanamod.ArcanaMod;
 import com.eclipsebkb.arcanamod.item.ElixirItem;
+import com.eclipsebkb.arcanamod.item.FeltDamperItem;
+import com.eclipsebkb.arcanamod.item.TuningForkItem;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -15,6 +17,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SILVER_CONDUIT = ITEMS.registerSimpleBlockItem(ModBlocks.SILVER_CONDUIT);
     public static final DeferredItem<BlockItem> SIGIL_WHEEL = ITEMS.registerSimpleBlockItem(ModBlocks.SIGIL_WHEEL);
     public static final DeferredItem<BlockItem> ALEMBIC = ITEMS.registerSimpleBlockItem(ModBlocks.ALEMBIC);
+    public static final DeferredItem<BlockItem> CHIME = ITEMS.registerSimpleBlockItem(ModBlocks.CHIME);
+
+    public static final DeferredItem<TuningForkItem> TUNING_FORK = ITEMS.register("tuning_fork",
+            () -> new TuningForkItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<FeltDamperItem> FELT_DAMPER = ITEMS.register("felt_damper",
+            () -> new FeltDamperItem(new Item.Properties()));
 
     /** Placeholder source of silver until the moonlight crucible exists (design doc: iron that "drinks the moon"). */
     public static final DeferredItem<Item> SILVER_INGOT = ITEMS.registerSimpleItem("silver_ingot");

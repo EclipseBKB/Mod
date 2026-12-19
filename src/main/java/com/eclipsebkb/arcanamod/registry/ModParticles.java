@@ -14,6 +14,13 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MOTE =
             PARTICLES.register("mote", () -> new SimpleParticleType(false));
 
+    /** Overdraw stage 2: a dark shape at the edge of vision that is gone when you look at it. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SHADE =
+            PARTICLES.register("shade", () -> new SimpleParticleType(true));
+    /** Overdraw stage 3: a pale spirit drifting around the network. Client-side only; it touches nothing. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VEIL_SPIRIT =
+            PARTICLES.register("veil_spirit", () -> new SimpleParticleType(true));
+
     private ModParticles() {
     }
 }

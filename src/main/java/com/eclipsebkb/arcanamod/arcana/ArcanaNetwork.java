@@ -14,8 +14,6 @@ import java.util.Set;
  * nothing is stored, and the whole set shares one state.
  */
 public final class ArcanaNetwork {
-    /** Intensity is fixed at 1x until chimes exist to step it (draft spec). */
-    public static final double SLICE_INTENSITY = 1.0;
     private static final int SYNC_INTERVAL = 10;
 
     final long id;
@@ -23,16 +21,23 @@ public final class ArcanaNetwork {
     final List<ArcanaBlockEntity> members;
     /** False when the network reaches into an unloaded chunk; the whole network is then suspended. */
     final boolean complete;
+    /** Two chime paths disagree on intensity: the network will not run until retuned. */
+    final boolean discordant;
     OverdrawTracker tracker = new OverdrawTracker();
 
     private ArcanaSnapshot lastSent;
     private long lastSyncTime = -SYNC_INTERVAL;
 
-    ArcanaNetwork(long id, Set<BlockPos> positions, List<ArcanaBlockEntity> members, boolean complete) {
+    ArcanaNetwork(long id, Set<BlockPos> positions, List<ArcanaBlockEntity> members, boolean complete, boolean discordant) {
         this.id = id;
         this.positions = positions;
         this.members = members;
         this.complete = complete;
+        this.discordant = discordant;
+    }
+
+    public boolean isDiscordant() {
+        return discordant;
     }
 
     public int size() {
@@ -45,21 +50,23 @@ public final class ArcanaNetwork {
         if (complete) {
             for (ArcanaBlockEntity be : members) {
                 capacity += be.getCapacity();
-                load += ArcanaMath.deviceLoad(be.getBaseDraw(), SLICE_INTENSITY);
+                double draw = be.getBaseDraw();
+                if (draw > 0) load += ArcanaMath.deviceLoad(draw, be.getIntensity());
             }
         }
+        boolean runnable = complete && !discordant;
         int previousStage = tracker.stage();
         int stage;
         double ratio = ArcanaMath.ratio(load, capacity);
-        if (!complete || capacity <= 0) {
+        if (!runnable || capacity <= 0) {
             tracker.reset();
             stage = 0;
         } else {
             stage = tracker.update(ratio, 1);
         }
-        NetworkState state = ArcanaMath.state(complete, capacity, load, stage);
+        NetworkState state = ArcanaMath.state(runnable, capacity, load, stage);
         double speed = state.isRunning() ? ArcanaMath.speedMultiplier(stage, ratio) : 0;
-        ArcanaSnapshot snapshot = new ArcanaSnapshot(state, stage, (float) capacity, (float) load, (float) speed);
+        ArcanaSnapshot snapshot = new ArcanaSnapshot(state, stage, (float) capacity, (float) load, (float) speed, discordant);
 
         long now = level.getGameTime();
         boolean urgent = lastSent == null || lastSent.state() != state || lastSent.stage() != stage;

@@ -1,6 +1,7 @@
 package com.eclipsebkb.arcanamod.arcana;
 
 import com.eclipsebkb.arcanamod.block.entity.ArcanaBlockEntity;
+import com.eclipsebkb.arcanamod.block.entity.ChimeBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -132,36 +133,54 @@ public final class ArcanaNetworkManager {
                 queue.add(nb);
             }
         }
-        assignFlow(found);
+        boolean discordant = assignFlow(found);
         List<ArcanaBlockEntity> members = new ArrayList<>(found.values());
-        return new ArcanaNetwork(nextId++, new HashSet<>(found.keySet()), members, complete);
+        return new ArcanaNetwork(nextId++, new HashSet<>(found.keySet()), members, complete, discordant);
     }
 
     /**
-     * Breadth-first from every source, so each part knows which side the current enters from.
-     * Conduits use this to send their motes away from the sources.
+     * Breadth-first from every source, so each part knows which side the current enters from (conduits send their
+     * motes away from the sources), how intense the current is there (chimes step it like gear ratios) and how
+     * many hops it is from a source. Returns true when two chime paths disagree on intensity.
      */
-    private static void assignFlow(Map<BlockPos, ArcanaBlockEntity> found) {
-        ArrayDeque<ArcanaBlockEntity> queue = new ArrayDeque<>();
-        Set<BlockPos> seen = new HashSet<>();
-        for (ArcanaBlockEntity be : found.values()) {
-            be.setFlowFrom(null);
-            if (be.isSource()) {
-                queue.add(be);
-                seen.add(be.getBlockPos());
-            }
-        }
-        while (!queue.isEmpty()) {
-            ArcanaBlockEntity be = queue.poll();
+    private static boolean assignFlow(Map<BlockPos, ArcanaBlockEntity> found) {
+        List<ArcanaBlockEntity> parts = new ArrayList<>(found.values());
+        Map<BlockPos, Integer> index = new HashMap<>();
+        for (int i = 0; i < parts.size(); i++) index.put(parts.get(i).getBlockPos(), i);
+
+        int n = parts.size();
+        Pitch[] pitch = new Pitch[n];
+        boolean[] source = new boolean[n];
+        int[][] neighbours = new int[n][];
+        for (int i = 0; i < n; i++) {
+            ArcanaBlockEntity be = parts.get(i);
+            pitch[i] = be instanceof ChimeBlockEntity chime ? chime.getPitch() : null;
+            source[i] = be.isSource();
+            int[] links = new int[6];
+            int count = 0;
             for (Direction d : Direction.values()) {
                 if (!be.connectsTo(d)) continue;
-                BlockPos np = be.getBlockPos().relative(d);
-                ArcanaBlockEntity nb = found.get(np);
-                if (nb == null || !nb.connectsTo(d.getOpposite()) || !seen.add(np)) continue;
-                nb.setFlowFrom(d.getOpposite());
-                queue.add(nb);
+                Integer j = index.get(be.getBlockPos().relative(d));
+                if (j == null || !parts.get(j).connectsTo(d.getOpposite())) continue;
+                links[count++] = j;
             }
+            neighbours[i] = Arrays.copyOf(links, count);
         }
+
+        IntensitySolver.Result result = IntensitySolver.solve(pitch, source, neighbours);
+        for (int i = 0; i < n; i++) {
+            ArcanaBlockEntity be = parts.get(i);
+            int p = result.parent()[i];
+            Direction from = p < 0 ? null : directionTo(be.getBlockPos(), parts.get(p).getBlockPos());
+            be.setPlacement(from, result.intensity()[i], result.depth()[i]);
+        }
+        return result.discordant();
+    }
+
+    @Nullable
+    private static Direction directionTo(BlockPos from, BlockPos to) {
+        BlockPos d = to.subtract(from);
+        return Direction.fromDelta(d.getX(), d.getY(), d.getZ());
     }
 
     @Nullable

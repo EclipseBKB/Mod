@@ -28,6 +28,7 @@ public class ArcanaMod {
         ModRecipes.TYPES.register(modBus);
         ModRecipes.SERIALIZERS.register(modBus);
         ModParticles.PARTICLES.register(modBus);
+        ModSounds.SOUNDS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         modBus.addListener(ArcanaMod::registerCapabilities);
         modBus.addListener(ArcanaMod::registerGameTests);

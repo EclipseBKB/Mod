@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "arcanamod:block/chime"
+      }
+    },
+    {
+      "when": {
+        "damped": "true"
+      },
+      "apply": {
+        "model": "arcanamod:block/chime_felt"
+      }
+    }
+  ]
+}

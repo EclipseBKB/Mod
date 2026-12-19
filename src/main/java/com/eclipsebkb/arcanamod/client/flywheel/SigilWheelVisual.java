@@ -46,6 +46,8 @@ public class SigilWheelVisual extends AbstractBlockEntityVisual<SigilWheelBlockE
             }
         }
         wheel.rotate(Axis.YP.rotationDegrees(blockEntity.getAngle(partialTick))).uncenter();
+        float f = blockEntity.getFlicker();
+        wheel.color(f, f, f);
         wheel.setChanged();
     }
 

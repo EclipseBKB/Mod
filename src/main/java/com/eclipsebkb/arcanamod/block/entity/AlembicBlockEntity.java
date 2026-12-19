@@ -31,8 +31,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Alembic: the first Arcana consumer. Draws 16 Ar at 1x (draft spec) whenever it is on a network, the way a
- * Create machine adds stress whether or not it is busy. Brews while the network runs; overdraw slows it.
+ * Alembic: the first Arcana consumer. Draws 16 Ar at 1x intensity (draft spec) whenever it is on a network, the way
+ * a Create machine adds stress whether or not it is busy. Brews while the network runs, faster at higher intensity
+ * (draw scales with it); overdraw slows it.
  */
 public class AlembicBlockEntity extends ArcanaBlockEntity implements GeoBlockEntity {
     public static final double BASE_DRAW = 16;
@@ -97,7 +98,8 @@ public class AlembicBlockEntity extends ArcanaBlockEntity implements GeoBlockEnt
         }
         boolean canWork = currentRecipe != null && snapshot.speed() > 0 && outputFits(currentRecipe.value().result());
         if (canWork) {
-            progress += snapshot.speed();
+            // Intensity is the speed of the current: at 2x the alembic brews twice as fast (and draws twice the load).
+            progress += snapshot.speed() * (float) effectiveIntensity();
             if (progress >= currentRecipe.value().time()) {
                 finish(currentRecipe.value());
                 progress = 0;
@@ -219,7 +221,7 @@ public class AlembicBlockEntity extends ArcanaBlockEntity implements GeoBlockEnt
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "brew", 5, state -> {
-            state.setControllerSpeed((float) Math.max(0.3, snapshot.speed()));
+            state.setControllerSpeed((float) Math.max(0.3, snapshot.speed() * effectiveIntensity()));
             return state.setAndContinue(brewing ? WORKING : IDLE);
         }));
     }
