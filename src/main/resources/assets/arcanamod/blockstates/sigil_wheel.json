@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "arcanamod:block/sigil_wheel",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "arcanamod:block/sigil_wheel"
+    },
+    "axis=z": {
+      "model": "arcanamod:block/sigil_wheel",
+      "x": 90
+    }
+  }
+}

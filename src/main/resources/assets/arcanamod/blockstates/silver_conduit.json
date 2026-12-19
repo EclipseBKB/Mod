@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "axis=x,power=off": {
+      "model": "arcanamod:block/silver_conduit",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,power=dim": {
+      "model": "arcanamod:block/silver_conduit",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,power=lit": {
+      "model": "arcanamod:block/silver_conduit",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,power=off": {
+      "model": "arcanamod:block/silver_conduit"
+    },
+    "axis=y,power=dim": {
+      "model": "arcanamod:block/silver_conduit"
+    },
+    "axis=y,power=lit": {
+      "model": "arcanamod:block/silver_conduit"
+    },
+    "axis=z,power=off": {
+      "model": "arcanamod:block/silver_conduit",
+      "x": 90
+    },
+    "axis=z,power=dim": {
+      "model": "arcanamod:block/silver_conduit",
+      "x": 90
+    },
+    "axis=z,power=lit": {
+      "model": "arcanamod:block/silver_conduit",
+      "x": 90
+    }
+  }
+}

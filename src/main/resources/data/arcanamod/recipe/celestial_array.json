@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "SCS",
+    "sss"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "S": {
+      "item": "arcanamod:silver_ingot"
+    },
+    "C": {
+      "item": "minecraft:clock"
+    },
+    "s": {
+      "item": "minecraft:polished_deepslate"
+    }
+  },
+  "result": {
+    "id": "arcanamod:celestial_array",
+    "count": 1
+  }
+}

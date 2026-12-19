@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "facing=north,power=off": {
+      "model": "arcanamod:block/alembic"
+    },
+    "facing=north,power=dim": {
+      "model": "arcanamod:block/alembic"
+    },
+    "facing=north,power=lit": {
+      "model": "arcanamod:block/alembic"
+    },
+    "facing=south,power=off": {
+      "model": "arcanamod:block/alembic"
+    },
+    "facing=south,power=dim": {
+      "model": "arcanamod:block/alembic"
+    },
+    "facing=south,power=lit": {
+      "model": "arcanamod:block/alembic"
+    },
+    "facing=east,power=off": {
+      "model": "arcanamod:block/alembic"
+    },
+    "facing=east,power=dim": {
+      "model": "arcanamod:block/alembic"
+    },
+    "facing=east,power=lit": {
+      "model": "arcanamod:block/alembic"
+    },
+    "facing=west,power=off": {
+      "model": "arcanamod:block/alembic"
+    },
+    "facing=west,power=dim": {
+      "model": "arcanamod:block/alembic"
+    },
+    "facing=west,power=lit": {
+      "model": "arcanamod:block/alembic"
+    }
+  }
+}
