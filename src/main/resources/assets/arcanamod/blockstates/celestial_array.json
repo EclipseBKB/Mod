@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "power=off": {
+      "model": "arcanamod:block/celestial_array"
+    },
+    "power=dim": {
+      "model": "arcanamod:block/celestial_array"
+    },
+    "power=lit": {
+      "model": "arcanamod:block/celestial_array_lit"
+    }
+  }
+}

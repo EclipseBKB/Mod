@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "S",
+    "S"
+  ],
+  "key": {
+    "S": {
+      "item": "arcanamod:silver_ingot"
+    }
+  },
+  "result": {
+    "id": "arcanamod:silver_conduit",
+    "count": 8
+  }
+}
