@@ -4,6 +4,8 @@ A standalone Minecraft Java mod for **NeoForge 1.21.1** where occult power behav
 
 ## What's in this slice
 
+![The slice in a dev world: a working network in front, an overdrawn one behind](docs/first-slice.png)
+
 The first milestone from the design doc: one source, one conduit, one sigil wheel, one machine and stage 1 overdraw.
 
 | Part | Create counterpart | What it does |
