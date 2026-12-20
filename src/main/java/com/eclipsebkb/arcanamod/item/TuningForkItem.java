@@ -1,7 +1,7 @@
 package com.eclipsebkb.arcanamod.item;
 
 import com.eclipsebkb.arcanamod.arcana.Pitch;
-import com.eclipsebkb.arcanamod.block.entity.CelestialArrayBlockEntity;
+import com.eclipsebkb.arcanamod.block.entity.VibrationSourceBlockEntity;
 import com.eclipsebkb.arcanamod.block.entity.ChimeBlockEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -46,8 +46,8 @@ public class TuningForkItem extends Item implements ArcanaTool {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (be instanceof CelestialArrayBlockEntity array) {
-            if (!level.isClientSide) array.soundNote();
+        if (be instanceof VibrationSourceBlockEntity source) {
+            if (!level.isClientSide) source.soundNote();
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         return InteractionResult.PASS;

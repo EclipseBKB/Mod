@@ -1,6 +1,7 @@
 package com.eclipsebkb.arcanamod.gametest;
 
 import com.eclipsebkb.arcanamod.ArcanaMod;
+import com.eclipsebkb.arcanamod.arcana.ArcanaMath;
 import com.eclipsebkb.arcanamod.arcana.ArcanaNetwork;
 import com.eclipsebkb.arcanamod.arcana.ArcanaNetworkManager;
 import com.eclipsebkb.arcanamod.arcana.NetworkState;
@@ -11,6 +12,8 @@ import com.eclipsebkb.arcanamod.block.entity.AlembicBlockEntity;
 import com.eclipsebkb.arcanamod.block.entity.ArcanaBlockEntity;
 import com.eclipsebkb.arcanamod.block.entity.CelestialArrayBlockEntity;
 import com.eclipsebkb.arcanamod.block.entity.ChimeBlockEntity;
+import com.eclipsebkb.arcanamod.block.entity.CrucibleBlockEntity;
+import com.eclipsebkb.arcanamod.block.entity.GeodeResonatorBlockEntity;
 import com.eclipsebkb.arcanamod.registry.ModBlocks;
 import com.eclipsebkb.arcanamod.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -258,6 +261,96 @@ public class ArcanaGameTests {
         h.useBlock(CHIME, player);
         h.assertBlockProperty(CHIME, ChimeBlock.DAMPED, true);
         h.assertTrue(player.getMainHandItem().getCount() == 1, "the damper should be used up");
+        h.succeed();
+    }
+
+    // --- geode resonator and earth current ---------------------------------------------------------------
+
+    /** A geode resonator at x=0 with a chime on its favoured note beside it and an alembic after that. */
+    private static void buildResonator(GameTestHelper h, boolean roofed) {
+        midday(h);
+        h.setBlock(ARRAY, ModBlocks.GEODE_RESONATOR.get().defaultBlockState());
+        if (roofed) h.setBlock(ARRAY.above(), Blocks.STONE.defaultBlockState());
+        Pitch fav = ((GeodeResonatorBlockEntity) h.getBlockEntity(ARRAY)).getFavouredPitch();
+        h.setBlock(CHIME, chime(fav));
+        h.setBlock(new BlockPos(2, 1, 1), ModBlocks.ALEMBIC.get().defaultBlockState());
+    }
+
+    @GameTest(template = PLATE)
+    public static void resonatorUndergroundMakesEarthCurrent(GameTestHelper h) {
+        buildResonator(h, true);
+        double expected = ArcanaMath.geodeOutput(h.absolutePos(ARRAY).getY(), false);
+        h.runAfterDelay(30, () -> h.succeedWhen(() -> {
+            h.assertTrue(expected > 0, "test plate should sit below Y " + ArcanaMath.GEODE_SURFACE_Y);
+            var s = part(h, new BlockPos(2, 1, 1)).getSnapshot();
+            h.assertTrue(Math.abs(s.capacity() - expected) < 0.01, "expected " + expected + " Ar, got " + s.capacity());
+            h.assertTrue(s.earthCapacity() == s.capacity(), "all of a resonator's Arcana is earth current");
+            h.assertTrue(s.state() == NetworkState.WORKING && s.load() == 16, "any device can use it, got " + s.state());
+            h.assertTrue(s.earthCurrentRuns(), "earth-current devices should be able to run");
+        }));
+    }
+
+    @GameTest(template = PLATE)
+    public static void resonatorUnderOpenSkyGivesNothing(GameTestHelper h) {
+        buildResonator(h, false);
+        h.runAfterDelay(30, () -> h.succeedWhen(() -> {
+            var s = part(h, new BlockPos(2, 1, 1)).getSnapshot();
+            h.assertTrue(s.state() == NetworkState.DORMANT && s.capacity() == 0, "a resonator must be underground");
+        }));
+    }
+
+    @GameTest(template = PLATE)
+    public static void celestialArcanaIsNotEarthCurrent(GameTestHelper h) {
+        int a = build(h, 0, 1);
+        h.runAfterDelay(30, () -> h.succeedWhen(() -> {
+            var s = part(h, new BlockPos(a, 1, 1)).getSnapshot();
+            h.assertTrue(s.state() == NetworkState.WORKING, "network should run");
+            h.assertTrue(s.earthCapacity() == 0 && !s.earthCurrentRuns(), "only a geode resonator makes earth current");
+        }));
+    }
+
+    // --- silver by moonlight -----------------------------------------------------------------------------
+
+    private static final BlockPos CRUCIBLE = new BlockPos(4, 1, 1);
+
+    /** Night tests share the level's clock, so they run in their own batch, apart from the midday tests. */
+    @GameTest(template = PLATE, batch = "moonlight", timeoutTicks = 1500)
+    public static void ironDrinksTheMoonAndTurnsToSilver(GameTestHelper h) {
+        h.getLevel().setDayTime(18000); // midnight on day 0: full moon
+        h.getLevel().setWeatherParameters(6000, 0, false, false);
+        h.setBlock(CRUCIBLE, ModBlocks.CRUCIBLE.get().defaultBlockState());
+        var crucible = (CrucibleBlockEntity) h.getBlockEntity(CRUCIBLE);
+        h.assertTrue(crucible.addIron(10) == CrucibleBlockEntity.CAPACITY, "the crucible holds 8 iron");
+        h.succeedWhen(() -> {
+            h.assertTrue(crucible.getSilver() >= 1, "expected silver after a minute of full moon");
+            h.assertTrue(crucible.getIron() == CrucibleBlockEntity.CAPACITY - crucible.getSilver(), "one iron per silver");
+        });
+    }
+
+    @GameTest(template = PLATE, timeoutTicks = 200)
+    public static void ironStaysIronByDay(GameTestHelper h) {
+        midday(h);
+        h.setBlock(CRUCIBLE, ModBlocks.CRUCIBLE.get().defaultBlockState());
+        var crucible = (CrucibleBlockEntity) h.getBlockEntity(CRUCIBLE);
+        crucible.addIron(1);
+        h.runAfterDelay(100, () -> h.succeedWhen(() -> {
+            h.assertTrue(crucible.getProgress() == 0 && crucible.getSilver() == 0, "iron should not change by day");
+            var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            player.setShiftKeyDown(true);
+            h.useBlock(CRUCIBLE, player);
+            h.assertTrue(crucible.getIron() == 0, "sneak-use takes the iron back");
+        }));
+    }
+
+    @GameTest(template = PLATE)
+    public static void hoppersFeedIronAndTakeSilver(GameTestHelper h) {
+        h.setBlock(CRUCIBLE, ModBlocks.CRUCIBLE.get().defaultBlockState());
+        var crucible = (CrucibleBlockEntity) h.getBlockEntity(CRUCIBLE);
+        var handler = crucible.getAutomationHandler();
+        h.assertTrue(handler.insertItem(0, new ItemStack(Items.GOLD_INGOT, 4), false).getCount() == 4, "only iron goes in");
+        h.assertTrue(handler.insertItem(0, new ItemStack(Items.IRON_INGOT, 3), false).isEmpty(), "iron goes in");
+        h.assertTrue(handler.extractItem(0, 1, false).isEmpty(), "iron can't be pulled out by hoppers");
+        h.assertTrue(crucible.getIron() == 3, "expected 3 iron");
         h.succeed();
     }
 }

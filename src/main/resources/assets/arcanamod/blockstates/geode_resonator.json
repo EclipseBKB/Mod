@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "power=off": {
+      "model": "arcanamod:block/geode_resonator"
+    },
+    "power=dim": {
+      "model": "arcanamod:block/geode_resonator"
+    },
+    "power=lit": {
+      "model": "arcanamod:block/geode_resonator_lit"
+    }
+  }
+}

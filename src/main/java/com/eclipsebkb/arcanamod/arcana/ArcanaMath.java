@@ -158,4 +158,52 @@ public final class ArcanaMath {
         double base = a + (b - a) * t;
         return base * (1.0 - 0.5 * Math.sin(Math.PI * t));
     }
+
+    // --- geode resonator and earth current -------------------------------------------------------------------
+
+    /** Y at and above which a geode resonator gives nothing: roughly sea level, so it must be built below ground. */
+    public static final int GEODE_SURFACE_Y = 64;
+    /** Output just below the surface, rising by {@link #GEODE_AR_PER_BLOCK} per block of depth up to the max. */
+    public static final double GEODE_MIN_OUTPUT = 16;
+    public static final double GEODE_MAX_OUTPUT = 64;
+    public static final double GEODE_AR_PER_BLOCK = 0.4;
+
+    /**
+     * Geode resonator output in Ar before its chime (guessed numbers): nothing with open sky above or at
+     * Y {@value #GEODE_SURFACE_Y} and up; 16 Ar just below that, rising 0.4 Ar per block deeper to 64 Ar from Y -57 down.
+     * Steady: no day, night or weather swings.
+     */
+    public static double geodeOutput(int y, boolean seesSky) {
+        if (seesSky || y >= GEODE_SURFACE_Y) return 0;
+        int depth = GEODE_SURFACE_Y - y;
+        return Math.min(GEODE_MAX_OUTPUT, GEODE_MIN_OUTPUT + (depth - 1) * GEODE_AR_PER_BLOCK);
+    }
+
+    /**
+     * Whether earth-current devices (the homunculus, later) can run: the network needs earth current from a geode
+     * resonator, and their combined load must fit inside it. Other sources' Arcana never counts.
+     */
+    public static boolean earthCurrentSuffices(double earthCapacity, double earthLoad) {
+        return earthCapacity > 0 && earthLoad <= earthCapacity;
+    }
+
+    // --- silver by moonlight ---------------------------------------------------------------------------------
+
+    /** Moonlit ticks for one iron ingot to turn to silver at full moon (guessed: 1 minute, so 8 in one night). */
+    public static final int SILVER_TICKS_PER_INGOT = 1200;
+
+    /** True while the moon is up: dusk to dawn, 13000..22999 in day ticks. */
+    public static boolean moonUp(long dayTime) {
+        long t = Math.floorMod(dayTime, 24000L);
+        return t >= 13000 && t < 23000;
+    }
+
+    /**
+     * How fast iron in a crucible "drinks the moon", as a multiple of full-moon speed: 0 by day or in rain, else
+     * from 0.25 at new moon up to 1 at full moon (guessed).
+     */
+    public static double moonlightRate(long dayTime, float moonBrightness, boolean rainedOn) {
+        if (rainedOn || !moonUp(dayTime)) return 0;
+        return 0.25 + 0.75 * Math.max(0f, Math.min(1f, moonBrightness));
+    }
 }

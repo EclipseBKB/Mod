@@ -13,6 +13,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CHIME_RING = register("block.chime.ring");
     public static final DeferredHolder<SoundEvent, SoundEvent> CHIME_RESONANCE = register("block.chime.resonance");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOURCE_HUM = register("block.celestial_array.hum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEODE_HUM = register("block.geode_resonator.hum");
     public static final DeferredHolder<SoundEvent, SoundEvent> VEIL_WHISPER = register("veil.whisper");
     public static final DeferredHolder<SoundEvent, SoundEvent> VEIL_SPIRIT = register("veil.spirit");
 

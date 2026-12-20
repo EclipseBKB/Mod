@@ -18,13 +18,15 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SIGIL_WHEEL = ITEMS.registerSimpleBlockItem(ModBlocks.SIGIL_WHEEL);
     public static final DeferredItem<BlockItem> ALEMBIC = ITEMS.registerSimpleBlockItem(ModBlocks.ALEMBIC);
     public static final DeferredItem<BlockItem> CHIME = ITEMS.registerSimpleBlockItem(ModBlocks.CHIME);
+    public static final DeferredItem<BlockItem> GEODE_RESONATOR = ITEMS.registerSimpleBlockItem(ModBlocks.GEODE_RESONATOR);
+    public static final DeferredItem<BlockItem> CRUCIBLE = ITEMS.registerSimpleBlockItem(ModBlocks.CRUCIBLE);
 
     public static final DeferredItem<TuningForkItem> TUNING_FORK = ITEMS.register("tuning_fork",
             () -> new TuningForkItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<FeltDamperItem> FELT_DAMPER = ITEMS.register("felt_damper",
             () -> new FeltDamperItem(new Item.Properties()));
 
-    /** Placeholder source of silver until the moonlight crucible exists (design doc: iron that "drinks the moon"). */
+    /** There is no silver ore: iron left in a crucible under moonlight turns to silver (design doc v2). */
     public static final DeferredItem<Item> SILVER_INGOT = ITEMS.registerSimpleItem("silver_ingot");
 
     public static final DeferredItem<ElixirItem> ELIXIR_OF_CLEAR_SIGHT = ITEMS.register("elixir_of_clear_sight",
