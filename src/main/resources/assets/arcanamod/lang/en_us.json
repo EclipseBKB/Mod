@@ -47,5 +47,15 @@
   "arcanamod.ponder.chimes.text_2": "Strike a chime with a tuning fork to change its pitch.",
   "arcanamod.ponder.chimes.text_3": "A chime drives the chime beside it. Driving one an octave higher doubles the intensity: machines work twice as fast, and draw twice as much.",
   "arcanamod.ponder.chimes.text_4": "If two paths reach a part at different intensities, the chimes fall out of tune and the network will not run.",
-  "arcanamod.ponder.chimes.text_5": "A felt damper silences a chime without breaking the network."
+  "arcanamod.ponder.chimes.text_5": "A felt damper silences a chime without breaking the network.",
+  "block.arcanamod.geode_resonator": "Geode Resonator",
+  "block.arcanamod.crucible": "Crucible",
+  "arcanamod.readout.earth": " \u00b7 %s Ar earth current",
+  "arcanamod.crucible.contents": "%s iron \u00b7 %s silver",
+  "arcanamod.crucible.empty": " \u00b7 add iron and leave it under the night sky",
+  "arcanamod.crucible.full": " \u00b7 full: take the silver out",
+  "arcanamod.crucible.drinking": " \u00b7 drinking the moon (%s%%)",
+  "arcanamod.crucible.waiting": " \u00b7 waiting for moonlight (%s%%)",
+  "arcanamod.crucible.no_sky": " \u00b7 the moon can't reach it here",
+  "subtitles.arcanamod.geode_resonator.hum": "Geode resonator hums"
 }

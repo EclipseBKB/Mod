@@ -47,11 +47,19 @@ public final class ArcanaNetwork {
     void tick(ServerLevel level) {
         double capacity = 0;
         double load = 0;
+        double earthCapacity = 0;
+        double earthLoad = 0;
         if (complete) {
             for (ArcanaBlockEntity be : members) {
-                capacity += be.getCapacity();
+                double cap = be.getCapacity();
+                capacity += cap;
+                if (be.producesEarthCurrent()) earthCapacity += cap;
                 double draw = be.getBaseDraw();
-                if (draw > 0) load += ArcanaMath.deviceLoad(draw, be.getIntensity());
+                if (draw > 0) {
+                    double deviceLoad = ArcanaMath.deviceLoad(draw, be.getIntensity());
+                    load += deviceLoad;
+                    if (be.needsEarthCurrent()) earthLoad += deviceLoad;
+                }
             }
         }
         boolean runnable = complete && !discordant;
@@ -66,7 +74,8 @@ public final class ArcanaNetwork {
         }
         NetworkState state = ArcanaMath.state(runnable, capacity, load, stage);
         double speed = state.isRunning() ? ArcanaMath.speedMultiplier(stage, ratio) : 0;
-        ArcanaSnapshot snapshot = new ArcanaSnapshot(state, stage, (float) capacity, (float) load, (float) speed, discordant);
+        ArcanaSnapshot snapshot = new ArcanaSnapshot(state, stage, (float) capacity, (float) load, (float) speed, discordant,
+                (float) earthCapacity, (float) earthLoad);
 
         long now = level.getGameTime();
         boolean urgent = lastSent == null || lastSent.state() != state || lastSent.stage() != stage;

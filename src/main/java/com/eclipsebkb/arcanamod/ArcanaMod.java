@@ -44,6 +44,8 @@ public class ArcanaMod {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.ALEMBIC.get(),
                 (be, side) -> be.getAutomationHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.CRUCIBLE.get(),
+                (be, side) -> be.getAutomationHandler());
     }
 
     private static void registerGameTests(RegisterGameTestsEvent event) {

@@ -28,6 +28,14 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChimeBlockEntity>> CHIME =
             BLOCK_ENTITIES.register("chime", () -> BlockEntityType.Builder.of(ChimeBlockEntity::new, ModBlocks.CHIME.get()).build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeodeResonatorBlockEntity>> GEODE_RESONATOR =
+            BLOCK_ENTITIES.register("geode_resonator", () -> BlockEntityType.Builder.of(GeodeResonatorBlockEntity::new, ModBlocks.GEODE_RESONATOR.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrucibleBlockEntity>> CRUCIBLE =
+            BLOCK_ENTITIES.register("crucible", () -> BlockEntityType.Builder.of(CrucibleBlockEntity::new, ModBlocks.CRUCIBLE.get()).build(null));
+
     private ModBlockEntities() {
     }
 }

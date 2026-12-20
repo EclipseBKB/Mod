@@ -14,7 +14,9 @@ public final class ModCreativeTabs {
             .title(Component.translatable("itemGroup.arcanamod"))
             .icon(() -> ModItems.CELESTIAL_ARRAY.get().getDefaultInstance())
             .displayItems((params, out) -> {
+                out.accept(ModItems.CRUCIBLE.get());
                 out.accept(ModItems.CELESTIAL_ARRAY.get());
+                out.accept(ModItems.GEODE_RESONATOR.get());
                 out.accept(ModItems.CHIME.get());
                 out.accept(ModItems.TUNING_FORK.get());
                 out.accept(ModItems.FELT_DAMPER.get());

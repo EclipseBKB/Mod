@@ -90,5 +90,13 @@
         "name": "minecraft:particle/soul_escape3"
       }
     ]
+  },
+  "block.geode_resonator.hum": {
+    "subtitle": "subtitles.arcanamod.geode_resonator.hum",
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/shimmer"
+      }
+    ]
   }
 }

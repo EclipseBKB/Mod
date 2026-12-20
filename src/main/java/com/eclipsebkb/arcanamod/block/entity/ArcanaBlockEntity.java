@@ -56,6 +56,20 @@ public abstract class ArcanaBlockEntity extends BlockEntity {
         return false;
     }
 
+    /** True for sources whose capacity is earth current (the geode resonator). */
+    public boolean producesEarthCurrent() {
+        return false;
+    }
+
+    /**
+     * True for devices that only run on earth current, such as the stone homunculus (not built yet). Their load
+     * still counts against the whole network, and must also fit inside its earth current: check
+     * {@link ArcanaSnapshot#earthCurrentRuns()} before working.
+     */
+    public boolean needsEarthCurrent() {
+        return false;
+    }
+
     public boolean connectsTo(Direction side) {
         BlockState state = getBlockState();
         return state.getBlock() instanceof ArcanaConnectable c && c.connectsTo(state, side);
@@ -98,6 +112,10 @@ public abstract class ArcanaBlockEntity extends BlockEntity {
         MutableComponent line = ArcanaEntityBlock.readout(snapshot);
         if (snapshot.state().isRunning() && Math.abs(intensity - 1.0) > 1e-6) {
             line.append(Component.translatable("arcanamod.readout.intensity", ArcanaEntityBlock.formatIntensity(effectiveIntensity())));
+        }
+        if (snapshot.state().isRunning() && snapshot.earthCapacity() > 0) {
+            line.append(Component.translatable("arcanamod.readout.earth",
+                    String.format(java.util.Locale.ROOT, "%.0f", snapshot.earthCapacity())));
         }
         return line;
     }

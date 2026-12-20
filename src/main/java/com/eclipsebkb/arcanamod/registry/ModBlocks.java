@@ -31,6 +31,14 @@ public final class ModBlocks {
             () -> new ChimeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.0f)
                     .sound(SoundType.WOOD).noOcclusion()));
 
+    public static final DeferredBlock<GeodeResonatorBlock> GEODE_RESONATOR = BLOCKS.register("geode_resonator",
+            () -> new GeodeResonatorBlock(metal(MapColor.COLOR_PURPLE).noOcclusion().sound(SoundType.AMETHYST)
+                    .lightLevel(s -> s.getValue(ArcanaPoweredBlock.POWER).light())));
+
+    public static final DeferredBlock<CrucibleBlock> CRUCIBLE = BLOCKS.register("crucible",
+            () -> new CrucibleBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.25f, 4.2f)
+                    .sound(SoundType.DECORATED_POT).requiresCorrectToolForDrops().noOcclusion()));
+
     private static BlockBehaviour.Properties metal(MapColor colour) {
         return BlockBehaviour.Properties.of().mapColor(colour).strength(2.5f, 6f).sound(SoundType.METAL)
                 .requiresCorrectToolForDrops();

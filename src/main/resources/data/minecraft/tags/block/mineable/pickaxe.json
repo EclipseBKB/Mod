@@ -2,6 +2,8 @@
   "values": [
     "arcanamod:celestial_array",
     "arcanamod:silver_conduit",
-    "arcanamod:alembic"
+    "arcanamod:alembic",
+    "arcanamod:geode_resonator",
+    "arcanamod:crucible"
   ]
 }

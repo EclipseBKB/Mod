@@ -61,4 +61,32 @@ class ArcanaMathTest {
         double busy = ArcanaMath.wheelSpin(NetworkState.WORKING, 64, 48, 1);
         assertTrue(busy > idle);
     }
+
+    @Test
+    void geodeResonatorMustBeUndergroundAndGrowsWithDepth() {
+        assertEquals(0, ArcanaMath.geodeOutput(30, true), "open sky gives nothing");
+        assertEquals(0, ArcanaMath.geodeOutput(64, false), "at the surface gives nothing even roofed");
+        assertEquals(16, ArcanaMath.geodeOutput(63, false), 1e-9);
+        assertEquals(16 + 0.4 * 63, ArcanaMath.geodeOutput(0, false), 1e-9);
+        assertEquals(64, ArcanaMath.geodeOutput(-57, false), 1e-9);
+        assertEquals(64, ArcanaMath.geodeOutput(-64, false), 1e-9);
+        assertTrue(ArcanaMath.geodeOutput(-20, false) > ArcanaMath.geodeOutput(20, false));
+    }
+
+    @Test
+    void earthCurrentMustCoverEarthDevices() {
+        assertFalse(ArcanaMath.earthCurrentSuffices(0, 0), "no resonator, no earth current");
+        assertTrue(ArcanaMath.earthCurrentSuffices(40, 0));
+        assertTrue(ArcanaMath.earthCurrentSuffices(40, 40));
+        assertFalse(ArcanaMath.earthCurrentSuffices(40, 41));
+    }
+
+    @Test
+    void moonlightWorksOnlyAtNightAndFasterAtFullMoon() {
+        assertEquals(0, ArcanaMath.moonlightRate(6000, 1f, false), "not by day");
+        assertEquals(0, ArcanaMath.moonlightRate(18000, 1f, true), "not in rain");
+        assertEquals(1.0, ArcanaMath.moonlightRate(18000, 1f, false), 1e-9);
+        assertEquals(0.25, ArcanaMath.moonlightRate(18000, 0f, false), 1e-9);
+        assertTrue(ArcanaMath.moonUp(13000) && !ArcanaMath.moonUp(23000) && ArcanaMath.moonUp(24000 * 3 + 20000));
+    }
 }

@@ -40,6 +40,7 @@ public class ArcanaModClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CELESTIAL_ARRAY.get(), CelestialArrayRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ALEMBIC.get(), AlembicRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CHIME.get(), ChimeRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CRUCIBLE.get(), com.eclipsebkb.arcanamod.client.render.CrucibleRenderer::new);
     }
 
     private static void registerParticles(RegisterParticleProvidersEvent event) {
